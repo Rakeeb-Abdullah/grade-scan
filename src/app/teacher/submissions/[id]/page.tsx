@@ -158,7 +158,25 @@ function TeacherSubmissionInspectorContent() {
 
   const updateQuestion = (index: number, patch: Partial<QuestionGrade>) => {
     setQuestions((prev) =>
-      prev.map((q, i) => (i === index ? { ...q, ...patch } : q))
+      prev.map((q, i) => {
+        if (i !== index) return q;
+        const next = { ...q, ...patch };
+        if (patch.maxScore !== undefined) {
+          const safeMax = Math.max(0, Number(patch.maxScore) || 0);
+          next.maxScore = safeMax;
+          if (next.score > safeMax) {
+            next.score = safeMax;
+          }
+        }
+        if (patch.score !== undefined) {
+          const safeMax = Math.max(0, Number(next.maxScore) || 0);
+          const rawScore = Number(patch.score);
+          next.score = Number.isFinite(rawScore)
+            ? Math.min(safeMax, Math.max(0, rawScore))
+            : 0;
+        }
+        return next;
+      })
     );
   };
 
